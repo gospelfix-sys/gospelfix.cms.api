@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { AdminQuoteListItem } from '@/types/quote';
 import { parseUserAgent, formatTrafficSource } from '@/libs/user-agent';
-import { formatPrice, formatDateTime } from '@/libs/format';
+import { formatDateTime } from '@/libs/format';
 
 export default function QuotesTable({
   quotes,
@@ -37,9 +37,6 @@ export default function QuotesTable({
                       {quote.contact_name}
                     </span>
                   </div>
-                  <span className="shrink-0 text-sm font-medium text-gray-900 dark:text-gray-100">
-                    {formatPrice(quote.estimated_total)}
-                  </span>
                 </div>
                 <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
                   {quote.contact_value}
@@ -65,9 +62,6 @@ export default function QuotesTable({
               </th>
               <th className="text-left px-4 py-3 text-gray-500 dark:text-gray-400 font-medium">
                 연락처
-              </th>
-              <th className="text-left px-4 py-3 text-gray-500 dark:text-gray-400 font-medium w-28">
-                예상견적
               </th>
               <th className="text-left px-4 py-3 text-gray-500 dark:text-gray-400 font-medium w-32">
                 브라우저
@@ -101,9 +95,6 @@ export default function QuotesTable({
                   </td>
                   <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                     {quote.contact_value}
-                  </td>
-                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
-                    {formatPrice(quote.estimated_total)}
                   </td>
                   <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                     {browser} · {os}
