@@ -75,11 +75,11 @@ Whenever you work on schema changes, migrations, or need historical context:
 
 - **스키마 설계·리뷰 전** → `mcp__supabase__list_tables` (`verbose: true`)로 실제 컬럼·PK·FK를 확인한다. 백업 파일은 stale할 수 있으므로 최종 판단은 항상 이 결과를 기준으로 한다.
 - **쿼리 작성·성능 검증** → `mcp__supabase__execute_sql`로 SELECT/EXPLAIN ANALYZE를 직접 실행해 실측 결과를 확인한다.
-- **스키마 변경(DDL)** → `mcp__supabase__apply_migration`으로 **직접 실행**한다. Supabase 자체 마이그레이션 이력(`supabase_migrations.schema_migrations`)에 자동 기록되어 로컬 파일 없이도 감사 추적이 남는다.
+- **스키마 변경(DDL)** → `mcp__supabase__apply_migration`으로 **직접 실행**한다. Supabase 자체 마이그레이션 이력(`supabase_migrations.schema_migrations`)에 자동 기록되며, 같은 SQL을 `supabase/migrations/NNN_*.sql`에도 파일로 남겨 git 이력을 보존한다.
 - **데이터 조회·조작(DML)** → `mcp__supabase__execute_sql`로 **직접 실행**한다.
 - 위 두 도구 모두 Project Context의 안전장치(사전 상태 확인 → 파괴적 변경 시 사용자 확인 → 트랜잭션은 단일 호출 안에서 BEGIN~COMMIT → 사후 검증)를 반드시 지킨다.
 - **RLS 정책·인덱스 설계 후** → `mcp__supabase__get_advisors` (`type: "security"` / `"performance"`)로 누락된 RLS, 인덱스 부재 등을 교차 검증한다.
-- **스키마 변경 이력 확인** → `mcp__supabase__list_migrations`로 `apply_migration`을 통해 실제 반영된 변경 이력을 조회한다(더 이상 로컬 `.sql` 파일과 대조하는 용도가 아니라, Supabase 쪽 진짜 이력 그 자체를 보는 용도).
+- **스키마 변경 이력 확인** → `mcp__supabase__list_migrations`로 `apply_migration`을 통해 실제 반영된 변경 이력을 조회한다(Supabase 쪽 실제 반영 이력을 보는 용도이며, `supabase/migrations/*.sql` 파일과 대조해 누락·불일치를 점검할 수 있다).
 - **장애·성능 디버깅** → `mcp__supabase__query_logs`로 `postgres_logs`/`edge_logs` 등에서 느린 쿼리나 에러를 조회한다.
 - **확장(extension) 의존 기능 설계 시** → `mcp__supabase__list_extensions`로 필요한 확장이 이미 활성화되어 있는지 확인한다.
 - **스토리지 버킷 관련 설계** → `mcp__supabase__list_storage_buckets`, `mcp__supabase__get_storage_config`
@@ -116,7 +116,7 @@ Whenever you work on schema changes, migrations, or need historical context:
 ### 4. 스키마 변경 실행 (2026-11-27부터: 마이그레이션 파일 필수)
 
 - 모든 SQL(DDL·`content_api_configs` UPDATE 포함)은 `supabase/migrations/NNN_*.sql`에 파일로
-  남긴다. 다음 번호는 `ls supabase/migrations/`로 확인한다(2026-11-27 기준 최신 008). 실행 수단은
+  남긴다. 다음 번호는 `ls supabase/migrations/`로 확인한다. 실행 수단은
   그대로다 — DDL은 `mcp__supabase__apply_migration`, DML은 `mcp__supabase__execute_sql`. MCP가
   없는 세션에서는 파일만 작성하고 실행은 사용자에게 안내한다. `.claude/plans/` 같은 gitignore
   경로에 SQL을 두지 않는다.

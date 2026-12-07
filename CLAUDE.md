@@ -78,7 +78,7 @@ Recoil atoms(`src/store/`)는 `AuthProvider`의 `onAuthStateChange`가 동기화
 
 ## DB 스키마 작업 방식
 
-`supabase/migrations/`의 001~003만 과거 기록이며 **신규 마이그레이션 파일은 작성하지 않는다.** DDL/DML은 `supabase-db-architect` 서브에이전트가 Supabase MCP(`apply_migration` / `execute_sql`)로 직접 실행하고, 결과 확인 후 쿼리 레이어 `.from()` 호출을 동기화한다. SQL 작업은 이 에이전트에 위임한다. `profiles` + `handle_new_user()` 트리거 + RLS는 README.md의 SQL 참고(최초 가입자의 `role`은 `user`이므로 관리자는 수동으로 `admin` 지정).
+DDL/DML은 `supabase-db-architect` 서브에이전트가 Supabase MCP(`apply_migration` / `execute_sql`)로 직접 실행하고, 결과 확인 후 쿼리 레이어 `.from()` 호출을 동기화한다. SQL 작업은 이 에이전트에 위임한다. **실행한 SQL은 `supabase/migrations/NNN_*.sql`에 같은 내용으로 파일을 남긴다**(다음 번호는 `ls supabase/migrations/`로 확인). 이력이 git에 남도록 gitignore 대상 경로(`.claude/plans/` 등)에는 SQL을 두지 않는다. 파일 형식은 `005_*`/`008_*` 패턴(헤더, `content_api_configs` 멱등 UPDATE, `ROLLBACK (DOWN)` 주석)을 따른다. `profiles` + `handle_new_user()` 트리거 + RLS는 README.md의 SQL 참고(최초 가입자의 `role`은 `user`이므로 관리자는 수동으로 `admin` 지정).
 
 ## 개발 철학 (`.claude/GOSPELFIX.md`)
 
