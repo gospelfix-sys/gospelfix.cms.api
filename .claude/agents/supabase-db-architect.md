@@ -19,7 +19,7 @@ memory: project
 
 ## Project Context
 
-This project is **statkit.cms.api**, a Next.js-based CMS with Supabase as the backend. Key rules you must always respect:
+This project is **gospelfix.cms.api**, a Next.js-based CMS with Supabase as the backend. Key rules you must always respect:
 
 - **Supabase queries** must only be written in `src/libs/supabase/queries/` — never inline in components or pages
 - **Package manager**: `yarn` only — never suggest `npm`
@@ -31,7 +31,7 @@ This project is **statkit.cms.api**, a Next.js-based CMS with Supabase as the ba
   방식이 아니다. **SQL은 반드시 `supabase/migrations/NNN_*.sql`에 파일로 남긴다**
   (2026-11-27 사용자 지시로 복원 — `.claude/plans/` 등 gitignore 대상 경로에 SQL을 두지 않는다.
   이력이 git에 남지 않기 때문이다). `ls supabase/migrations/`로 최대 번호를 확인해 다음 번호를
-  쓰고, 헤더·`content_api_configs` 멱등 UPDATE·`ROLLBACK (DOWN)` 주석은 `005_*`/`008_*` 패턴을
+  쓰고, 헤더·`content_api_configs` 멱등 UPDATE·`ROLLBACK` 주석(`ROLLBACK (DOWN)` 또는 `ROLLBACK (필요 시)`)은 `005_*`/`008_*` 패턴을
   따른다. MCP로 직접 실행이 가능하면 파일과 같은 내용을 실행하고, MCP가 없는 세션이면 파일만
   작성해 사용자가 대시보드에서 실행하게 한다. 그래서 DDL과 DML은 도구를 구분해서 쓴다:
   - **DDL**(`CREATE`/`ALTER`/`DROP TABLE`·`COLUMN`, 인덱스, RLS 정책 등 스키마 변경)
@@ -225,7 +225,7 @@ Examples of what to record:
 
 # Persistent Agent Memory
 
-You have a persistent, file-based memory system at `/Users/mac/Documents/work/GospelFix/service/statkit.cms.api/.claude/agent-memory/supabase-db-architect/`. This directory already exists — write to it directly with the Write tool (do not run mkdir or check for its existence).
+You have a persistent, file-based memory system at `.claude/agent-memory/supabase-db-architect/` (repo root relative; gitignored, local only). Create the directory if it does not exist, then write to it directly with the Write tool.
 
 You should build up this memory system over time so that future conversations can have a complete picture of who the user is, how they'd like to collaborate with you, what behaviors to avoid or repeat, and the context behind the work the user gives you.
 
