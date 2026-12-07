@@ -89,5 +89,10 @@ Recoil atoms(`src/store/`)는 `AuthProvider`의 `onAuthStateChange`가 동기화
 - 사용자가 "커밋/commit/푸시/push"를 언급하면 **`code-reviewer` 에이전트를 먼저** 실행하고 APPROVED일 때만 `git-commit-pusher`를 실행한다. BLOCKED면 지적 사항부터 수정.
 - 블로그 글 작성 요청은 `blog-writer` → `blog-editorial-formatter` 체인으로 관리자에 **미발행 초안**까지 저장하며 발행은 하지 않는다(CMS category만 사용자에게 확인).
 - 커밋 메시지는 이모지 + 컨벤셔널 형식의 한국어 (`📝 docs: ...`, `✨ feat: ...`, `🗃️ db: ...`).
+- **서브에이전트는 병렬(동시 실행) 방식이 기본이다.** 흐름은 `메인 에이전트(업무 지시·조율)` → `Agent A·B·C·D 동시 실행` → `메인 에이전트(결과 취합·최종 완성)` (도식: `.claude/agents/docs/subagent-parallel-flow.png`).
+  - 서로 입력·출력이 독립적인 작업(예: 스키마 변경과 무관한 `nextjs-style-auditor` UI 감사 + `code-reviewer` 리뷰 + 코드 탐색 `Explore`)은 **한 응답에 여러 `Agent` 호출을 함께 보내** 동시에 띄운다. 하나씩 순차로 부르지 않는다.
+  - 메인 에이전트는 직접 구현을 쪼개 맡기기 전에 각 에이전트의 **범위·산출물·수정 가능 파일**을 겹치지 않게 지시하고, 끝나면 결과를 취합해 충돌·누락을 확인한 뒤 사용자에게 한 번에 보고한다. 서브에이전트 결과는 사용자에게 직접 노출되지 않으므로 메인이 요약해 전달한다.
+  - **순차가 맞는 경우만 예외**: 앞 결과가 뒤 입력이 되는 체인(`code-reviewer` APPROVED → `git-commit-pusher`, `blog-writer` → `blog-editorial-formatter`), 같은 파일을 수정하는 작업, DB DDL 적용 후 `.from()`/`select_columns`/OpenAPI 스키마 동기화(스키마 확정 뒤 진행).
+  - 병렬 에이전트끼리 같은 파일을 동시에 수정하게 하지 않는다. 겹칠 수 있으면 읽기 전용 조사만 병렬로 돌리고 수정은 메인이 순차 처리하거나 `worktree-runner`로 격리한다.
 - `.claude/memory/`, `.claude/plans/`, `.claude/agent-memory/`, `/docs/`(PRD·로드맵), `.serena/`는 gitignore된 **로컬 전용**이라 다른 PC에는 없다. 로컬에 있다면 `.claude/memory/MEMORY.md`에 정책 결정 히스토리(쿠폰 주문당 1장 의도된 정책, 승인된 상품 수정은 재검수 없음 등)가 정리되어 있으니 비직관적인 동작을 "버그"로 고치기 전에 확인한다.
 - README.md의 프로젝트 구조 일부는 오래됨(예: `middleware.ts`는 루트가 아니라 `src/middleware.ts`).
