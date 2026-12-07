@@ -20,6 +20,8 @@ export interface SubmitQuoteInput {
   projectSummary: string | null;
   referenceUrls: string[];
   estimatedTotal: number | null;
+  /** 고객이 직접 입력한 예상견적(원). 미입력이면 null */
+  customerEstimate: number | null;
   shopIndustry: string | null;
   shopStatus: string | null;
   productionScope: string | null;
@@ -57,6 +59,7 @@ export async function submitQuote(input: SubmitQuoteInput): Promise<string> {
     project_summary: input.projectSummary,
     reference_urls: input.referenceUrls,
     estimated_total: input.estimatedTotal,
+    customer_estimate: input.customerEstimate,
     shop_industry: input.shopIndustry,
     shop_status: input.shopStatus,
     production_scope: input.productionScope,
@@ -73,9 +76,10 @@ export async function submitQuote(input: SubmitQuoteInput): Promise<string> {
 
   // 푸시 실패가 견적 저장을 실패로 만들면 안 된다. 서버리스는 응답 후 실행이 끊기므로 await한다.
   try {
+    // estimated_total은 챗봇이 항상 0으로 보내므로 고객이 직접 입력한 예산만 알림에 쓴다
     const total =
-      input.estimatedTotal != null
-        ? ` · 예상 ${input.estimatedTotal.toLocaleString('ko-KR')}원`
+      input.customerEstimate != null
+        ? ` · 예상 ${input.customerEstimate.toLocaleString('ko-KR')}원`
         : '';
     await sendPushToAdmins({
       title: '새 견적 신청',

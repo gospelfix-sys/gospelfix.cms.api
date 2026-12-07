@@ -21,6 +21,8 @@ export interface QuoteSelectedItem {
 
 // 관리자 "견적 신청" 상세 — quote_submissions 전체 컬럼
 export interface AdminQuoteDetail extends AdminQuoteListItem {
+  /** 고객이 직접 입력한 예상견적(원). 미입력이면 null */
+  customer_estimate: number | null;
   selected_categories: string[] | null;
   selected_items: QuoteSelectedItem[] | null;
   schedule: string | null;

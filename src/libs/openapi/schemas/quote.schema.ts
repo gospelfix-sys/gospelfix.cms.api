@@ -15,6 +15,7 @@ export const QuoteSchema = z
     business_number: z.string().nullable().openapi({ example: '123-45-67890' }),
     project_summary: z.string().nullable().openapi({ example: '회사 소개 웹사이트 제작' }),
     estimated_total: z.number().int().nullable().openapi({ example: 5000000 }),
+    customer_estimate: z.number().int().nullable().openapi({ example: 3000000 }),
     shop_industry: z.string().nullable().openapi({ example: '의류' }),
     shop_status: z.string().nullable().openapi({ example: '운영 중' }),
     production_scope: z.string().nullable().openapi({ example: '신규 제작' }),
@@ -60,6 +61,13 @@ export const SubmitQuoteRequestSchema = z
     projectSummary: z.string().nullable().openapi({ example: '회사 소개 웹사이트 제작' }),
     referenceUrls: z.array(z.string()).openapi({ example: ['https://example.com'] }),
     estimatedTotal: z.number().int().nullable().openapi({ example: 5000000 }),
+    customerEstimate: z
+      .number()
+      .int()
+      .min(0)
+      .nullable()
+      .optional()
+      .openapi({ example: 3000000, description: '고객이 직접 입력한 예상견적(원). 선택 값' }),
     shopIndustry: z.string().nullable().openapi({ example: 'fashion' }),
     shopStatus: z.string().nullable().openapi({ example: 'new' }),
     productionScope: z.string().nullable().openapi({ example: 'basic' }),

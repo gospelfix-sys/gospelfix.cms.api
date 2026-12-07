@@ -107,7 +107,14 @@ export default async function QuoteDetailPage({
         </Card>
 
         <Card title="견적 내용">
-          <Field label="예상견적" value={formatPrice(quote.estimated_total)} />
+          <Field
+            label="예상견적"
+            value={
+              quote.customer_estimate === null
+                ? null
+                : formatPrice(quote.customer_estimate)
+            }
+          />
           <Field label="희망 일정" value={quote.schedule} />
           <Field label="타겟 연령대" value={quote.target_age} />
           <Field label="업종" value={quote.shop_industry} />

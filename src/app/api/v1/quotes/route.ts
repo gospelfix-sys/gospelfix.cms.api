@@ -20,6 +20,7 @@ interface SubmitQuoteBody {
   projectSummary: string | null;
   referenceUrls: string[];
   estimatedTotal: number | null;
+  customerEstimate?: number | null;
   shopIndustry: string | null;
   shopStatus: string | null;
   productionScope: string | null;
@@ -77,6 +78,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '필수 파라미터 누락' }, { status: 400 });
     }
 
+    const customerEstimate = body.customerEstimate ?? null;
+    if (
+      customerEstimate !== null &&
+      (!Number.isInteger(customerEstimate) || customerEstimate < 0)
+    ) {
+      return NextResponse.json(
+        { error: 'customerEstimate는 0 이상의 정수여야 합니다.' },
+        { status: 400 },
+      );
+    }
+
     const user = await getBearerUser(request);
 
     const id = await submitQuote({
@@ -92,6 +104,7 @@ export async function POST(request: NextRequest) {
       projectSummary: body.projectSummary,
       referenceUrls: body.referenceUrls,
       estimatedTotal: body.estimatedTotal,
+      customerEstimate,
       shopIndustry: body.shopIndustry,
       shopStatus: body.shopStatus,
       productionScope: body.productionScope,
